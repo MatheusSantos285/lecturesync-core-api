@@ -16,14 +16,14 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
 @RestController
-@RequestMapping({"/api/transcricoes", "/api/v1/transcricoes", "/api/v1/lectures"})
+@RequestMapping({"/api/transcricoes"})
 @RequiredArgsConstructor
 @Tag(name = "2. Transcrições", description = "Ingestão de transcrições de aulas e acionamento do motor de IA")
 public class TranscricaoController {
 
     private final TranscricaoService transcricaoService;
 
-    @PostMapping({"", "/sync"})
+    @PostMapping
     @Operation(summary = "Registra uma transcrição de aula e dispara a geração do Guia de Estudo no serviço Python")
     public ResponseEntity<TranscricaoResponse> criarTranscricao(
             @Valid @RequestBody NovaTranscricaoRequest request,

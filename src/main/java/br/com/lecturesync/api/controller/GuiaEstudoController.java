@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
 @RestController
-@RequestMapping({"/api/guias", "/api/v1/guias", "/api/v1/guides"})
+@RequestMapping({"/api/guias"})
 @RequiredArgsConstructor
 @Tag(name = "3. Guias de Estudo", description = "Consulta paginada e visualização detalhada dos guias gerados pela IA")
 public class GuiaEstudoController {
