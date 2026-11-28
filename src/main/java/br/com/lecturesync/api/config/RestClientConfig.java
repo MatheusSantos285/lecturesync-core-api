@@ -26,8 +26,9 @@ public class RestClientConfig {
 
     @Bean
     public RestClient aiWorkerRestClient() {
-        // Usa o HttpClient nativo do Java 21 atrelado ao executor de Virtual Threads (Project Loom)
+        // Força HTTP/1.1 para evitar o header "Upgrade: h2c" rejeitado pelo Uvicorn
         HttpClient httpClient = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
                 .executor(Executors.newVirtualThreadPerTaskExecutor())
                 .connectTimeout(Duration.ofSeconds(10))
                 .build();

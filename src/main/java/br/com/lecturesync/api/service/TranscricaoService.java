@@ -54,7 +54,7 @@ public class TranscricaoService {
                 request.disciplina(),
                 transcricaoInicial.getLanguageCode(),
                 transcricaoInicial.getRawContent(),
-                "gemini-2.5-flash",
+                "gemini-3.5-flash-lite",
                 PythonAiRequest.ChunkingConfigDto.padrao()
         );
 

@@ -7,8 +7,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StreamUtils;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+
+import java.nio.charset.StandardCharsets;
 
 @Slf4j
 @Component
@@ -28,6 +31,12 @@ public class AiEngineClient {
                     .body(payload)
                     .retrieve()
                     .onStatus(HttpStatusCode::isError, (req, res) -> {
+                        String responseBody = StreamUtils.copyToString(res.getBody(), StandardCharsets.UTF_8);
+                        log.error("AI Worker retornou erro [status={}, lecture_id={}]. Body: {}",
+                                res.getStatusCode(),
+                                payload.lectureId(),
+                                responseBody);
+
                         throw new AiMicroserviceIntegrationException(
                                 "O motor de IA retornou status HTTP " + res.getStatusCode() +
                                         " ao processar a aula " + payload.lectureId()

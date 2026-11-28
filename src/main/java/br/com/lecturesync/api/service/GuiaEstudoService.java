@@ -90,24 +90,35 @@ public class GuiaEstudoService {
     }
 
     @Transactional(readOnly = true)
-    public Page<GuiaEstudoResumoResponse> listarGuiasDoUsuario(UUID usuarioId, String filtroDisciplinaOuTitulo, Pageable pageable) {
-        return guiaEstudoRepository.findAllByUsuarioIdWithFilter(usuarioId, filtroDisciplinaOuTitulo, pageable)
-                .map(guia -> {
-                    String disciplina = extrairDisciplina(guia.getAiMetadata());
-                    String resumoCurto = truncarResumo(guia.getExecutiveSummary(), 180);
-                    int totalFlashcards = guia.getFlashcards() != null ? guia.getFlashcards().size() : 0;
+    public Page<GuiaEstudoResumoResponse> listarGuiasDoUsuario(
+            UUID usuarioId,
+            String filtroDisciplinaOuTitulo,
+            Pageable pageable
+    ) {
+        Page<GuiaEstudo> pagina = (filtroDisciplinaOuTitulo == null || filtroDisciplinaOuTitulo.isBlank())
+                ? guiaEstudoRepository.findAllByUsuarioIdOrderByCreatedAtDesc(usuarioId, pageable)
+                : guiaEstudoRepository.findAllByUsuarioIdAndTermo(
+                    usuarioId,
+                    filtroDisciplinaOuTitulo.trim(),
+                    pageable
+        );
 
-                    return new GuiaEstudoResumoResponse(
-                            guia.getId(),
-                            guia.getTranscricao().getId(),
-                            guia.getTitle(),
-                            disciplina,
-                            resumoCurto,
-                            totalFlashcards,
-                            totalFlashcards,
-                            guia.getCreatedAt()
-                    );
-                });
+        return pagina.map(guia -> {
+            String disciplina = extrairDisciplina(guia.getAiMetadata());
+            String resumoCurto = truncarResumo(guia.getExecutiveSummary(), 180);
+            int totalFlashcards = guia.getFlashcards() != null ? guia.getFlashcards().size() : 0;
+
+            return new GuiaEstudoResumoResponse(
+                    guia.getId(),
+                    guia.getTranscricao().getId(),
+                    guia.getTitle(),
+                    disciplina,
+                    resumoCurto,
+                    totalFlashcards,
+                    totalFlashcards,
+                    guia.getCreatedAt()
+            );
+        });
     }
 
     @Transactional(readOnly = true)

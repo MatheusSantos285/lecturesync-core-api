@@ -16,25 +16,39 @@ import java.util.UUID;
 public interface GuiaEstudoRepository extends JpaRepository<GuiaEstudo, UUID> {
 
     /**
-     * Listagem paginada por estudante com filtro opcional por título/disciplina,
-     * aproveitando o índice composto idx_study_guides_user_created.
+     * Listagem paginada padrão sem filtro, aproveitando o índice composto idx_study_guides_user_created.
      */
-    @Query("""
-        SELECT g FROM GuiaEstudo g
-        WHERE g.usuario.id = :usuarioId
-          AND (:termo IS NULL OR LOWER(g.title) LIKE LOWER(CONCAT('%', :termo, '%')))
-        ORDER BY g.createdAt DESC
-    """)
-    Page<GuiaEstudo> findAllByUsuarioIdWithFilter(
+    Page<GuiaEstudo> findAllByUsuarioIdOrderByCreatedAtDesc(UUID usuarioId, Pageable pageable);
+
+    /**
+     * Busca paginada case-insensitive (ILIKE) tanto no título quanto na chave 'disciplina' do JSONB ai_metadata.
+     */
+    @Query(
+            value = """
+                SELECT * FROM study_guides
+                WHERE user_id = :usuarioId
+                  AND (
+                      title ILIKE CONCAT('%', :termo, '%')
+                      OR ai_metadata->>'disciplina' ILIKE CONCAT('%', :termo, '%')
+                  )
+                ORDER BY created_at DESC
+                """,
+            countQuery = """
+                SELECT COUNT(*) FROM study_guides
+                WHERE user_id = :usuarioId
+                  AND (
+                      title ILIKE CONCAT('%', :termo, '%')
+                      OR ai_metadata->>'disciplina' ILIKE CONCAT('%', :termo, '%')
+                  )
+                """,
+            nativeQuery = true
+    )
+    Page<GuiaEstudo> findAllByUsuarioIdAndTermo(
             @Param("usuarioId") UUID usuarioId,
             @Param("termo") String termo,
             Pageable pageable
     );
 
-    /**
-     * Busca o guia detalhado pertença ao usuário logado.
-     * Carrega a transcrição associada em uma única query.
-     */
     @EntityGraph(attributePaths = {"transcricao"})
     Optional<GuiaEstudo> findByIdAndUsuarioId(UUID id, UUID usuarioId);
 
